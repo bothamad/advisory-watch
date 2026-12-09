@@ -1,0 +1,36 @@
+{% macro tier_chip(t) %}<span class="chip t{{ t }}">{{ t | tiername }}</span>{% endmacro %}
+{% macro alert_row(a, show_seen=False) %}
+<details class="alert">
+  <summary>
+    <span class="dot t{{ a.tier }}"></span>
+    <span class="what">
+      <b>{{ a.title }}</b>
+      <span class="sub">{{ a.product or '—' }}
+        {%- if a.cves %} · {{ a.cves[:3] | join(', ') }}{% if a.cves | length > 3 %} +{{ a.cves | length - 3 }}{% endif %}{% endif %}
+        {%- if a.cvss is not none %} · CVSS {{ a.cvss }}{% endif %}
+        {%- if a.epss is not none %} · EPSS {{ '%.2f' | format(a.epss) }}{% endif %}
+        {%- if a.kev_added %} · KEV{% if a.kev_due %} due {{ a.kev_due }}{% endif %}{% endif %}
+        {%- if a.version %} · {{ a.version[0] }} → {{ a.version[1] }}{% endif %}</span>
+    </span>
+    <span class="when">
+      {{ tier_chip(a.tier) }}
+      {% if a.escalated %}<span class="chip esc" title="was {{ a.prev_tier | tiername }}">escalated</span>{% endif %}
+      <br>
+      {% if show_seen %}<time data-ts="{{ (a.escalated or a.first_seen) | int }}" data-ago>{{ (a.escalated or a.first_seen) | utc }}</time>
+      {% else %}<time data-ts="{{ (a.published or a.first_seen) | int }}" data-date>{{ (a.published or a.first_seen) | utc("%Y-%m-%d") }}</time>
+      {% if a.baseline and not a.escalated %}<span class="muted"> · baseline</span>{% endif %}{% endif %}
+    </span>
+  </summary>
+  <div class="more">
+    {% if a.summary %}<p>{{ a.summary }}</p>{% endif %}
+    <p class="muted">Why {{ a.tier | tiername }}: {{ a.reason or 'matches the watchlist' }}
+      {%- if a.escalated %} · escalated from {{ a.prev_tier | tiername }} <time data-ts="{{ a.escalated | int }}" data-ago>{{ a.escalated | utc }}</time>{% endif %}
+      {%- if a.kev_ransomware == 'Known' %} · used in ransomware campaigns{% endif %}
+      · first seen <time data-ts="{{ a.first_seen | int }}" data-full>{{ a.first_seen | utc }}</time>
+      {%- if a.baseline %} (already out there when the source first ran){% endif %}</p>
+    <p class="links">
+      {% for s in a.sources %}{% if s[1] and (s[1].startswith('https://') or s[1].startswith('http://')) %}<a class="chip" href="{{ s[1] }}" target="_blank" rel="noopener noreferrer">{{ s[0] }} ↗</a>{% else %}<span class="chip">{{ s[0] }}</span>{% endif %}{% endfor %}
+    </p>
+  </div>
+</details>
+{% endmacro %}

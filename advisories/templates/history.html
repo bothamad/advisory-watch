@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_alert.html" import alert_row %}
+{% block title %}History · {{ st.title }}{% endblock %}
+{% block main %}
+<div class="title-row">
+  <h1>History</h1>
+  <span class="muted">Everything kept, newest first by publication date. <em>Baseline</em> items were already out there when a source first ran.</span>
+</div>
+{% set f = h.filters %}
+<form class="card filters" method="get" action="/history">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Search title, CVE, product…" aria-label="Search">
+  <select name="tier" aria-label="Tier"><option value="">Every tier</option>
+    {% for t, label in [(1, 'CRITICAL'), (2, 'HIGH'), (3, 'INFO')] %}<option value="{{ t }}"{{ ' selected' if f.tier == t }}>{{ label }}</option>{% endfor %}</select>
+  <select name="product" aria-label="Product"><option value="">Every product</option>
+    {% for p in h.products %}<option{{ ' selected' if f.product == p }}>{{ p }}</option>{% endfor %}</select>
+  <select name="days" aria-label="Published"><option value="">Any date</option>
+    {% for d in h.days_options %}<option value="{{ d }}"{{ ' selected' if f.days == d }}>Last {{ d }} days</option>{% endfor %}</select>
+  <label><input type="checkbox" name="new" value="1"{{ ' checked' if f.new }}> New or escalated only</label>
+  <button type="submit">Filter</button>
+  {% if f.q or f.tier or f.product or f.days or f.new %}<a class="button" href="/history">Clear</a>{% endif %}
+</form>
+<section class="card">
+  <h2>{{ '{:,}'.format(h.total) }} advisor{{ 'y' if h.total == 1 else 'ies' }}{% if h.pages > 1 %} <span class="muted small">page {{ f.page + 1 }} of {{ h.pages }}</span>{% endif %}</h2>
+  {% if h['items'] %}<div class="list">{% for a in h['items'] %}{{ alert_row(a) }}{% endfor %}</div>
+  {% else %}<p class="muted">Nothing matches.{% if f.q or f.tier or f.product or f.days or f.new %} Try clearing the filters.{% else %} Nothing has been collected yet.{% endif %}</p>{% endif %}
+  {% if h.pages > 1 %}
+  {% set qs = {'q': f.q, 'tier': f.tier or '', 'product': f.product, 'days': f.days or '', 'new': '1' if f.new else ''} %}
+  <div class="pager">
+    {% if f.page > 0 %}<a class="button" href="/history?{{ qs | urlencode }}&amp;page={{ f.page - 1 }}">← Newer</a>{% endif %}
+    {% if f.page + 1 < h.pages %}<a class="button" href="/history?{{ qs | urlencode }}&amp;page={{ f.page + 1 }}">Older →</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

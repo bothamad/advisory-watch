@@ -1,0 +1,20 @@
+services:
+  advisory-watch:
+    build: .
+    image: advisory-watch:local
+    container_name: advisory-watch
+    restart: unless-stopped
+    # Published on localhost only. Put it behind your reverse proxy, or set DASHBOARD_USER/DASHBOARD_PASSWORD
+    # in .env before publishing it more widely.
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - advisory-data:/data
+      # Your own watchlist (optional): copy advisories/watchlist.yaml to ./config/watchlist.yaml and edit it.
+      - ./config:/config:ro
+
+volumes:
+  advisory-data:

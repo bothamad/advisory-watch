@@ -1,0 +1,34 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.15"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q tests
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t advisory-watch:ci .
+      - name: Starts, gets healthy and serves the dashboard
+        run: |
+          docker run -d --name aw -p 8080:8080 -e COLLECTOR=off advisory-watch:ci
+          for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' aw)" = healthy ] && break; sleep 2; done
+          docker inspect -f '{{.State.Health.Status}}' aw | grep -qx healthy
+          curl -fsS http://localhost:8080/ | grep -q "Overview"
+          curl -fsS http://localhost:8080/api/status | grep -q '"ok":true'
+          docker exec aw python -m advisories watchlist
+          docker logs aw

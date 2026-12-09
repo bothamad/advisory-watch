@@ -1,0 +1,70 @@
+# The products Advisory Watch watches (the built-in defaults). To change them, copy this file to
+# config/watchlist.yaml (mounted as /config/watchlist.yaml) and edit it: that file then replaces this one completely.
+#
+# name          shown in alerts
+# aliases       words that mean this product in KEV entries and news (whole words, any case)
+# nvd_keywords  NVD keyword searches (each costs one request per NVD run)
+# winget_id     one or more winget package IDs (github.com/microsoft/winget-pkgs) to watch for new versions
+# high_risk     a new version counts as HIGH, not INFO: vendors ship fixes with vague changelogs
+# sources       limit which sources may match it: kev, nvd, vendor, news, winget (default: all)
+products:
+  - name: TeamViewer
+    aliases: [teamviewer]
+    nvd_keywords: [teamviewer]
+    winget_id: TeamViewer.TeamViewer
+    high_risk: true
+  - name: AnyDesk
+    aliases: [anydesk]
+    nvd_keywords: [anydesk]
+    winget_id: AnyDesk.AnyDesk
+    high_risk: true
+  - name: ScreenConnect
+    aliases: [screenconnect, "connectwise control"]
+    nvd_keywords: [screenconnect]
+    high_risk: true                     # not in winget: no version watch
+  - name: Splashtop
+    aliases: [splashtop]
+    nvd_keywords: [splashtop]
+    winget_id: [Splashtop.SplashtopBusiness, Splashtop.SplashtopStreamer]
+  - name: N-able
+    aliases: [n-able, n-central, n-sight, "cove data protection"]
+    nvd_keywords: [n-able, n-central]   # not in winget
+  - name: MikroTik RouterOS
+    aliases: [mikrotik, routeros, winbox]
+    nvd_keywords: [mikrotik]
+    winget_id: Mikrotik.Winbox
+  - name: Ubiquiti UniFi
+    aliases: [ubiquiti, unifi]
+    nvd_keywords: [ubiquiti]
+    winget_id: Ubiquiti.UniFiNetworkServer
+  - name: Fortinet
+    aliases: [fortinet, fortios, fortigate, fortiproxy, fortimanager, fortianalyzer, fortiweb, forticlient, fortisiem, fortiswitch]
+    nvd_keywords: [fortinet]            # not in winget
+  - name: Microsoft Windows
+    aliases: [windows, win32k]
+    sources: [kev]                      # only when CISA lists it as exploited; Windows CVEs are otherwise too many
+  - name: 7-Zip
+    aliases: [7-zip, 7zip]
+    nvd_keywords: [7-zip]
+    winget_id: 7zip.7zip
+  - name: WinRAR
+    aliases: [winrar, rarlab]
+    nvd_keywords: [winrar]
+    winget_id: RARLab.WinRAR
+  - name: Notepad++
+    aliases: [notepad++]
+    nvd_keywords: [notepad++]
+    winget_id: Notepad++.Notepad++
+
+# A news item about a watched product that contains one of these is CRITICAL.
+exploit_keywords: ["exploited in the wild", "actively exploited", "zero-day", "0-day", "public exploit",
+                   "proof-of-concept", "poc released", "under attack"]
+
+# News and researcher feeds (RSS or Atom). Only items that mention a watched product are kept.
+feeds:
+  - {name: BleepingComputer, url: "https://www.bleepingcomputer.com/feed/"}
+  - {name: The Hacker News, url: "https://feeds.feedburner.com/TheHackersNews"}
+  - {name: Huntress, url: "https://www.huntress.com/blog/rss.xml"}
+  - {name: watchTowr Labs, url: "https://labs.watchtowr.com/rss/"}
+  # Reddit refuses feed reads without an OAuth app (HTTP 403/429), so this is off until that's built.
+  - {name: r/msp, url: "https://www.reddit.com/r/msp/new/.rss", enabled: false}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{% block title %}{{ st.title }}{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23ef4444'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="dot crit"></span>{{ st.title }}</a>
+  <nav>
+    <a href="/" class="{{ 'on' if page == 'overview' }}">Overview</a>
+    <a href="/history" class="{{ 'on' if page == 'history' }}">History</a>
+  </nav>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer>Advisory Watch {{ st.version }} · data from CISA KEV, NVD, FIRST EPSS, vendor bulletins, news feeds and winget</footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_alert.html" import alert_row %}
+{% block main %}
+<div class="title-row">
+  <h1>Overview</h1>
+  <span class="muted">{{ st.products | length }} products · {{ st.sources | length }} sources ·
+    {% if st.last_check %}last check <time data-ts="{{ st.last_check | int }}" data-ago>{{ st.last_check | utc }}</time>{% elif st.collector %}first check within a minute{% else %}collector off{% endif %}</span>
+</div>
+
+<section class="kpis">
+  <div class="kpi {{ 'bad' if st.counts.critical }}"><span>Critical</span><b>{{ st.counts.critical }}</b><small>new or escalated, 7 days</small></div>
+  <div class="kpi {{ 'warn' if st.counts.high }}"><span>High</span><b>{{ st.counts.high }}</b><small>new or escalated, 7 days</small></div>
+  <div class="kpi"><span>Info</span><b>{{ st.counts.info }}</b><small>new, 7 days</small></div>
+  {% set failing = st.sources | selectattr('fails') | list | length %}
+  <div class="kpi {{ 'bad' if failing }}"><span>Sources</span><b>{{ st.sources | length - failing }} / {{ st.sources | length }}</b>
+    <small>{% if failing %}{{ failing }} failing{% elif st.kev_size %}{{ '{:,}'.format(st.kev_size) }} CVEs in KEV{% else %}first run pending{% endif %}</small></div>
+</section>
+
+{% if st.problems %}
+<section class="card"><h2>Needs attention</h2>
+  {% for p in st.problems %}<div class="problem {{ p.level }}"><span class="chip {{ 'bad' if p.level == 'error' else 'warn' }}">{{ p.level }}</span>{{ p.text }}</div>{% endfor %}
+</section>
+{% endif %}
+
+<section class="card"><h2>New and escalated <a href="/history?new=1">All →</a></h2>
+  {% if st.latest %}<div class="list">{% for a in st.latest %}{{ alert_row(a, show_seen=True) }}{% endfor %}</div>
+  {% else %}<p class="muted">Nothing new yet. The first run of each source records what is already out there as baseline (see
+    <a href="/history">History</a>), so new items start with the next advisory published.</p>{% endif %}
+</section>
+
+<section class="card"><h2>Sources</h2>
+  <table><thead><tr><th>Source</th><th>Every</th><th>Last good run</th><th>Items</th><th>Status</th></tr></thead><tbody>
+  {% for s in st.sources %}
+    <tr><td><span class="dot {{ 'crit' if s.fails >= 5 else 'high' if s.fails else 'ok' if s.last_ok else '' }}"></span>{{ s.label }}</td>
+      <td>{% if s.interval %}{{ (s.interval // 3600) ~ ' h' if s.interval >= 3600 else (s.interval // 60) ~ ' min' }}{% else %}—{% endif %}</td>
+      <td>{% if s.last_ok %}<time data-ts="{{ s.last_ok | int }}" data-ago>{{ s.last_ok | utc }}</time>{% else %}—{% endif %}</td>
+      <td>{{ '—' if s['items'] is none else s['items'] }}</td>
+      <td class="small">{% if s.fails %}failed {{ s.fails }}× · {{ s.error }}{% elif s.last_ok %}OK{% else %}not run yet{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No source has run yet.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+
+<section class="card"><h2>Watchlist <span class="muted small">{{ 'your file: ' ~ st.watchlist.path if st.watchlist.custom else 'built-in defaults' }}</span></h2>
+  <table><thead><tr><th>Product</th><th>Matches</th><th>NVD keywords</th><th>winget (last seen)</th></tr></thead><tbody>
+  {% for p in st.products %}
+    <tr><td><b>{{ p.name }}</b>{% if p.high_risk %} <span class="chip warn">high risk</span>{% endif %}{% if p.sources %} <span class="chip">only {{ p.sources | join(', ') }}</span>{% endif %}</td>
+      <td class="small">{{ p.aliases | join(', ') }}</td><td class="small">{{ p.nvd | join(', ') or '—' }}</td>
+      <td class="small">{% for w in p.winget %}{{ w.id }}{% if w.version %} <span class="muted">{{ w.version }}</span>{% endif %}<br>{% else %}—{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <p class="muted small">Exploit keywords (news → CRITICAL): {{ st.watchlist.keywords | join(', ') }} · Feeds:
+    {% for f in st.watchlist.feeds %}{{ f.name }}{{ ' (off)' if not f.enabled }}{{ ', ' if not loop.last }}{% endfor %}</p>
+</section>
+{% endblock %}
