@@ -376,6 +376,7 @@ def test_store_history_filters(tmp_path):
     assert keys(st.history(since=T0 - 30 * DAY)) == ["CVE-2026-1001", "K3"]
     assert keys(st.history(new_only=True)) == ["CVE-2026-1001", "CVE-2026-1002", "K4"], "escalated baseline counts as new"
     assert keys(st.history(new_only=True, order="seen")) == ["K4", "CVE-2026-1001", "CVE-2026-1002"]
+    assert keys(st.history(new_only=True, order="seen"))[1:] == ["CVE-2026-1001", "CVE-2026-1002"], "same cycle: newest published first"
     assert keys(st.history(q="screenconnect")) == ["CVE-2026-1001"]
     assert keys(st.history(q="CVE-2026-1002")) == ["CVE-2026-1002"]
     assert keys(st.history(q="100%_")) == ["K3"], "% and _ are matched literally"

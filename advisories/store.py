@@ -195,7 +195,8 @@ class Store:
         by = "COALESCE(published, first_seen)" if order == "published" else "MAX(first_seen, COALESCE(escalated, 0))"
         with self._c() as c:
             total = c.execute("SELECT COUNT(*) FROM alerts" + w, args).fetchone()[0]
-            rows = c.execute(f"SELECT * FROM alerts{w} ORDER BY {by} DESC, key LIMIT ? OFFSET ?", args + [int(limit), int(offset)])
+            rows = c.execute(f"SELECT * FROM alerts{w} ORDER BY {by} DESC, COALESCE(published, first_seen) DESC, key LIMIT ? OFFSET ?",
+                             args + [int(limit), int(offset)])
             items = [_row_alert(r) for r in rows]
             products = [r[0] for r in c.execute("SELECT DISTINCT product FROM alerts WHERE product IS NOT NULL ORDER BY product")]
         return {"total": total, "items": items, "products": products}
