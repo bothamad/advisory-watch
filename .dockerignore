@@ -9,3 +9,4 @@ config
 tests
 docs
 *.db*
+CLAUDE.local.md
